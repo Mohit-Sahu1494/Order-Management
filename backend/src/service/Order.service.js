@@ -2,6 +2,7 @@ import crypto from "crypto";
 import ApiError from "../utils/ApiError.js";
 import { HTTP_STATUS } from "../config/http.js";
 import orderRepository from "../repostories/order.repository.js";
+import Order from "../models/Order.model.js";
 
 
 class OrderService{
@@ -49,6 +50,17 @@ class OrderService{
     );
   }
 
+  if (existingOrder.orderStatus === "Delivered") {
+    throw new ApiError(
+      HTTP_STATUS.BAD_REQUEST,
+      "Delivered orders cannot be modified"
+    );
+  }
+
+  if (data.orderStatus === "Delivered") {
+    data.paymentStatus = "Paid";
+  }
+
   if ( data.orderStatus && data.orderStatus !== existingOrder.orderStatus) {
 
     await orderRepository.createOrderStatusHistory({
@@ -59,7 +71,6 @@ class OrderService{
       remarks: "Order updated manually",
     });
   }
-     console.log(existingOrder._id);
   return await orderRepository.updateOrderRepo(existingOrder._id, data);
 }
 async getOrdersService(query) {
@@ -108,12 +119,34 @@ const skip = (page - 1) * limit;
 
 async  getOrderByIdService(id) {
   const data = await orderRepository.findByOrderId(id);
-   console.log(data);
   if (!data) {
     throw new ApiError(404, "Order not found");
   }
 
   return orderRepository.getOrderByIdRepo(data._id);
+}
+
+async getDashboardStatsService() {
+  const [totalOrders, pending, processing, shipped, delivered, recentOrders] =
+    await Promise.all([
+      Order.countDocuments(),
+      Order.countDocuments({ orderStatus: "Pending" }),
+      Order.countDocuments({ orderStatus: "Processing" }),
+      Order.countDocuments({ orderStatus: "Shipped" }),
+      Order.countDocuments({ orderStatus: "Delivered" }),
+      Order.find().sort({ createdAt: -1 }).limit(5),
+    ]);
+
+  return {
+    stats: {
+      totalOrders,
+      pending,
+      processing,
+      shipped,
+      delivered,
+    },
+    recentOrders,
+  };
 }
 
 }

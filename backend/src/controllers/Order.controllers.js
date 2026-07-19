@@ -2,6 +2,7 @@ import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import OrderService from "../service/Order.service.js";
+import { getSchedulerLogsService } from "../service/scheduler.service.js";
 import { HTTP_STATUS } from "../config/http.js";
 
 
@@ -80,12 +81,12 @@ export const getOrderById = asyncHandler(async (req, res) => {
 
 
 export const getSchedulerLogs = asyncHandler(async (req, res) => {
-  const logs = await schedulerService.getSchedulerLogsService();
+  const logs = await getSchedulerLogsService();
 
-  return res.status(200).json(
+  return res.status(HTTP_STATUS.OK).json(
     new ApiResponse(
-      200,
-      logs,
+      HTTP_STATUS.OK,
+      { logs },
       "Scheduler logs fetched successfully"
     )
   );

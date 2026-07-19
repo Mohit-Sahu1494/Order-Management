@@ -106,8 +106,9 @@ export const getOrdersSchema = z.object({
 
 
 
-export const idParamSchema = z.object({
-  OrderId: z
+export const orderIdParamSchema = z.object({
+  orderId: z
     .string()
-    .regex(/^[0-9a-fA-F]{24}$/, "Invalid Order ID"),
+    .trim()
+    .min(1, "Order ID is required"),
 });

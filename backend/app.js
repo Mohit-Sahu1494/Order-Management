@@ -3,17 +3,15 @@ import cors from "cors";
 import errorHandler from "./src/middleware/errorHandler.js";
 import { HTTP_STATUS } from "./src/config/http.js";
 import OrderRoute from "./src/routes/Order.route.js";
+import SchedulerRoute from "./src/routes/scheduler.route.js";
+import DashboardRoute from "./src/routes/dashboard.route.js";
 
 const app = express();
 
-// Middlewares
 app.use(cors());
-
 app.use(express.json());
-
 app.use(express.urlencoded({ extended: true }));
 
-// Health Check Route
 app.get("/check-health", (req, res) => {
   res.status(HTTP_STATUS.OK).json({
     success: true,
@@ -21,8 +19,10 @@ app.get("/check-health", (req, res) => {
   });
 });
 
+app.use("/api/v1/dashboard", DashboardRoute);
 app.use("/api/v1/orders", OrderRoute);
+app.use("/api/v1/scheduler", SchedulerRoute);
 
-// app.use(errorHandler);
+app.use(errorHandler);
 
 export default app;

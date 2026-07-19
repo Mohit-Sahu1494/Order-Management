@@ -1,16 +1,16 @@
-import Order from "../models/order.model.js";
-import StatusHistory from "../models/statusHistory.model.js";
+import Order from "../models/Order.model.js";
+import StatusHistory from "../models/StatusHistory.model.js";
 import SchedulerLog from "../models/SchedulerLog.js";
+import orderRepository from "../repostories/order.repository.js";
 
 export const runScheduler = async () => {
   const startTime = Date.now();
 
   try {
     const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
-// const thirtySecondsAgo = new Date(Date.now() - 30 * 1000);
     const orders = await Order.find({
-      updatedAt: { $lte: thirtySecondsAgo },
-      orderStatus: { $ne: "Delivered" },
+      updatedAt: { $lte: tenMinutesAgo },
+      orderStatus: { $in: ["Pending", "Processing", "Shipped"] },
     });
 
     let updatedOrders = 0;
@@ -23,8 +23,14 @@ export const runScheduler = async () => {
 
     for (const order of orders) {
       const previousStatus = order.orderStatus;
+      const newStatus = nextStatus[previousStatus];
 
-      order.orderStatus = nextStatus[previousStatus];
+      if (!newStatus) continue;
+
+      order.orderStatus = newStatus;
+      if (newStatus === "Delivered") {
+        order.paymentStatus = "Paid";
+      }
 
       await order.save();
 
@@ -47,7 +53,9 @@ export const runScheduler = async () => {
       status: "Success",
     });
 
-    console.log("Scheduler executed successfully");
+    console.log(
+      `Scheduler executed: checked ${orders.length}, updated ${updatedOrders}`
+    );
   } catch (error) {
     console.log(error);
 
@@ -60,4 +68,8 @@ export const runScheduler = async () => {
       errorMessage: error.message,
     });
   }
+};
+
+export const getSchedulerLogsService = async () => {
+  return orderRepository.getSchedulerLogsRepo();
 };
