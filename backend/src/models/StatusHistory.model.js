@@ -37,9 +37,8 @@ const statusHistorySchema = new mongoose.Schema(
   }
 );
 
-const StatusHistory = mongoose.model(
-  "StatusHistory",
-  statusHistorySchema
-);
+const StatusHistory =
+  mongoose.models.StatusHistory ||
+  mongoose.model("StatusHistory", statusHistorySchema);
 
 export default StatusHistory;

@@ -38,7 +38,7 @@ const orderSchema = new mongoose.Schema(
 
     paymentStatus: {
       type: String,
-      enum: ["Pending", "Paid", "Failed"],
+      enum: ["Pending", "Paid", "Failed","Cash"],
       default: "Pending",
     },
 
@@ -49,10 +49,11 @@ const orderSchema = new mongoose.Schema(
     },
   },
   {
-    timestamps: true, // createdAt & updatedAt automatically
+    timestamps: true, 
   }
 );
-
-const Order = mongoose.model("Order", orderSchema);
+const Order =
+  mongoose.models.Order ||
+  mongoose.model("Order", orderSchema);
 
 export default Order;
